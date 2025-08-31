@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anime Streaming Site</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #121212;
+    color: #fff;
+  }
+
+  header {
+    background: #1f1f1f;
+    padding: 15px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+  }
+
+  .search-bar {
+    display: flex;
+    justify-content: center;
+    margin: 10px 0;
+  }
+
+  .search-bar input {
+    padding: 10px;
+    width: 50%;
+    border-radius: 5px;
+    border: none;
+    font-size: 16px;
+  }
+
+  .categories {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+
+  .category-btn {
+    background: #1f1f1f;
+    padding: 8px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    border: none;
+    font-size: 14px;
+    transition: background 0.2s;
+  }
+
+  .category-btn:hover {
+    background: #3a3a3a;
+  }
+
+  .anime-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 15px;
+    padding: 15px;
+  }
+
+  .anime-card {
+    background: #1f1f1f;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .anime-card:hover {
+    transform: scale(1.05);
+  }
+
+  .anime-card img {
+    width: 100%;
+    display: block;
+  }
+
+  .anime-card h3 {
+    margin: 10px;
+    font-size: 16px;
+    text-align: center;
+  }
+
+  /* Modal styles */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 100;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background: rgba(0,0,0,0.9);
+    justify-content: center;
+    align-items: center;
+  }
+
+  .modal-content {
+    background: #1f1f1f;
+    padding: 20px;
+    border-radius: 8px;
+    max-width: 700px;
+    width: 90%;
+    text-align: center;
+  }
+
+  .modal-content iframe {
+    width: 100%;
+    height: 400px;
+    border: none;
+    border-radius: 8px;
+  }
+
+  .close {
+    color: #fff;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>My Anime Streaming Site</header>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="Search anime..." onkeyup="filterAnime()">
+</div>
+
+<div class="categories">
+  <button class="category-btn" onclick="filterCategory('All')">All</button>
+  <button class="category-btn" onclick="filterCategory('Action')">Action</button>
+  <button class="category-btn" onclick="filterCategory('Romance')">Romance</button>
+  <button class="category-btn" onclick="filterCategory('Fantasy')">Fantasy</button>
+</div>
+
+<div class="anime-grid" id="animeGrid">
+  <div class="anime-card" data-category="Action" onclick="openModal('https://www.youtube.com/embed/YE7VzlLtp-4')">
+    <img src="https://via.placeholder.com/150x220.png?text=Anime+1" alt="Anime 1">
+    <h3>Action Anime 1</h3>
+  </div>
+  <div class="anime-card" data-category="Romance" onclick="openModal('https://www.youtube.com/embed/YE7VzlLtp-4')">
+    <img src="https://via.placeholder.com/150x220.png?text=Anime+2" alt="Anime 2">
+    <h3>Romance Anime 2</h3>
+  </div>
+  <div class="anime-card" data-category="Fantasy" onclick="openModal('https://www.youtube.com/embed/YE7VzlLtp-4')">
+    <img src="https://via.placeholder.com/150x220.png?text=Anime+3" alt="Anime 3">
+    <h3>Fantasy Anime 3</h3>
+  </div>
+  <div class="anime-card" data-category="Action" onclick="openModal('https://www.youtube.com/embed/YE7VzlLtp-4')">
+    <img src="https://via.placeholder.com/150x220.png?text=Anime+4" alt="Anime 4">
+    <h3>Action Anime 4</h3>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <iframe id="animeVideo" src="" allowfullscreen></iframe>
+  </div>
+</div>
+
+<script>
+  const modal = document.getElementById('modal');
+  const animeVideo = document.getElementById('animeVideo');
+  const animeGrid = document.getElementById('animeGrid');
+
+  function openModal(videoUrl) {
+    animeVideo.src = videoUrl;
+    modal.style.display = 'flex';
+  }
+
+  function closeModal() {
+    animeVideo.src = '';
+    modal.style.display = 'none';
+  }
+
+  window.onclick = function(event) {
+    if (event.target == modal) closeModal();
+  }
+
+  function filterCategory(category) {
+    const cards = animeGrid.getElementsByClassName('anime-card');
+    for (let card of cards) {
+      if (category === 'All' || card.dataset.category === category) {
+        card.style.display = 'block';
+      } else {
+        card.style.display = 'none';
+      }
+    }
+  }
+
+  function filterAnime() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    const cards = animeGrid.getElementsByClassName('anime-card');
+    for (let card of cards) {
+      const title = card.querySelector('h3').innerText.toLowerCase();
+      card.style.display = title.includes(query) ? 'block' : 'none';
+    }
+  }
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anime Streaming Site</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #121212;
+    color: #fff;
+  }
+
+  header {
+    background: #1f1f1f;
+    padding: 15px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+  }
+
+  .search-bar {
+    display: flex;
+    justify-content: center;
+    margin: 10px 0;
+  }
+
+  .search-bar input {
+    padding: 10px;
+    width: 50%;
+    border-radius: 5px;
+    border: none;
+    font-size: 16px;
+  }
+
+  .categories {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+
+  .category-btn {
+    background: #1f1f1f;
+    padding: 8px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    border: none;
+    font-size: 14px;
+    transition: background 0.2s;
+  }
+
+  .category-btn:hover {
+    background: #3a3a3a;
+  }
+
+  .anime-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 15px;
+    padding: 15px;
+  }
+
+  .anime-card {
+    background: #1f1f1f;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .anime-card:hover {
+    transform: scale(1.05);
+  }
+
+  .anime-card img {
+    width: 100%;
+    display: block;
+  }
+
+  .anime-card h3 {
+    margin: 10px;
+    font-size: 16px;
+    text-align: center;
+  }
+
+  /* Modal styles */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 100;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background: rgba(0,0,0,0.9);
+    justify-content: center;
+    align-items: center;
+  }
+
+  .modal-content {
+    background: #1f1f1f;
+    padding: 20px;
+    border-radius: 8px;
+    max-width: 700px;
+    width: 90%;
+    text-align: center;
+  }
+
+  .modal-content iframe {
+    width: 100%;
+    height: 400px;
+    border: none;
+    border-radius: 8px;
+  }
+
+  .close {
+    color: #fff;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>My Anime Streaming Site</header>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="Search anime..." onkeyup="filterAnime()">
+</div>
+
+<div class="categories">
+  <button class="category-btn" onclick="filterCategory('All')">All</button>
+  <button class="category-btn" onclick="filterCategory('Action')">Action</button>
+  <button class="category-btn" onclick="filterCategory('Romance')">Romance</button>
+  <button class="category-btn" onclick="filterCategory('Fantasy')">Fantasy</button>
+</div>
+
+<div class="anime-grid" id="animeGrid">
+  <div class="anime-card" data-category="Action" onclick="openModal('https://www.youtube.com/embed/YE7VzlLtp-4')">
+    <img src="https://via.placeholder.com/150x220.png?text=Anime+1" alt="Anime 1">
+    <h3>Action Anime 1</h3>
+  </div>
+  <div class="anime-card" data-category="Romance" onclick="openModal('https://www.youtube.com/embed/YE7VzlLtp-4')">
+    <img src="https://via.placeholder.com/150x220.png?text=Anime+2" alt="Anime 2">
+    <h3>Romance Anime 2</h3>
+  </div>
+  <div class="anime-card" data-category="Fantasy" onclick="openModal('https://www.youtube.com/embed/YE7VzlLtp-4')">
+    <img src="https://via.placeholder.com/150x220.png?text=Anime+3" alt="Anime 3">
+    <h3>Fantasy Anime 3</h3>
+  </div>
+  <div class="anime-card" data-category="Action" onclick="openModal('https://www.youtube.com/embed/YE7VzlLtp-4')">
+    <img src="https://via.placeholder.com/150x220.png?text=Anime+4" alt="Anime 4">
+    <h3>Action Anime 4</h3>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <iframe id="animeVideo" src="" allowfullscreen></iframe>
+  </div>
+</div>
+
+<script>
+  const modal = document.getElementById('modal');
+  const animeVideo = document.getElementById('animeVideo');
+  const animeGrid = document.getElementById('animeGrid');
+
+  function openModal(videoUrl) {
+    animeVideo.src = videoUrl;
+    modal.style.display = 'flex';
+  }
+
+  function closeModal() {
+    animeVideo.src = '';
+    modal.style.display = 'none';
+  }
+
+  window.onclick = function(event) {
+    if (event.target == modal) closeModal();
+  }
+
+  function filterCategory(category) {
+    const cards = animeGrid.getElementsByClassName('anime-card');
+    for (let card of cards) {
+      if (category === 'All' || card.dataset.category === category) {
+        card.style.display = 'block';
+      } else {
+        card.style.display = 'none';
+      }
+    }
+  }
+
+  function filterAnime() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    const cards = animeGrid.getElementsByClassName('anime-card');
+    for (let card of cards) {
+      const title = card.querySelector('h3').innerText.toLowerCase();
+      card.style.display = title.includes(query) ? 'block' : 'none';
+    }
+  }
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anime Streaming Site</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #121212;
+    color: #fff;
+  }
+
+  header {
+    background: #1f1f1f;
+    padding: 15px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+  }
+
+  .search-bar {
+    display: flex;
+    justify-content: center;
+    margin: 10px 0;
+  }
+
+  .search-bar input {
+    padding: 10px;
+    width: 50%;
+    border-radius: 5px;
+    border: none;
+    font-size: 16px;
+  }
+
+  .categories {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+
+  .category-btn {
+    background: #1f1f1f;
+    padding: 8px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    border: none;
+    font-size: 14px;
+    transition: background 0.2s;
+  }
+
+  .category-btn:hover {
+    background: #3a3a3a;
+  }
+
+  .anime-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 15px;
+    padding: 15px;
+  }
+
+  .anime-card {
+    background: #1f1f1f;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .anime-card:hover {
+    transform: scale(1.05);
+  }
+
+  .anime-card img {
+    width: 100%;
+    display: block;
+  }
+
+  .anime-card h3 {
+    margin: 10px;
+    font-size: 16px;
+    text-align: center;
+  }
+
+  /* Modal styles */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 100;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background: rgba(0,0,0,0.9);
+    justify-content: center;
+    align-items: center;
+  }
+
+  .modal-content {
+    background: #1f1f1f;
+    padding: 20px;
+    border-radius: 8px;
+    max-width: 700px;
+    width: 90%;
+    text-align: center;
+  }
+
+  .modal-content iframe {
+    width: 100%;
+    height: 400px;
+    border: none;
+    border-radius: 8px;
+  }
+
+  .close {
+    color: #fff;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>My Anime Streaming Site</header>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="Search anime..." onkeyup="filterAnime()">
+</div>
+
+<div class="categories">
+  <button class="category-btn" onclick="filterCategory('All')">All</button>
+  <button class="category-btn" onclick="filterCategory('Action')">Action</button>
+  <button class="category-btn" onclick="filterCategory('Romance')">Romance</button>
+  <button class="category-btn" onclick="filterCategory('Fantasy')">Fantasy</button>
+</div>
+
+<div class="anime-grid" id="animeGrid">
+  <div class="anime-card" data-category="Action" onclick="openModal('https://www.youtube.com/embed/YE7VzlLtp-4')">
+    <img src="https://via.placeholder.com/150x220.png?text=Anime+1" alt="Anime 1">
+    <h3>Action Anime 1</h3>
+  </div>
+  <div class="anime-card" data-category="Romance" onclick="openModal('https://www.youtube.com/embed/YE7VzlLtp-4')">
+    <img src="https://via.placeholder.com/150x220.png?text=Anime+2" alt="Anime 2">
+    <h3>Romance Anime 2</h3>
+  </div>
+  <div class="anime-card" data-category="Fantasy" onclick="openModal('https://www.youtube.com/embed/YE7VzlLtp-4')">
+    <img src="https://via.placeholder.com/150x220.png?text=Anime+3" alt="Anime 3">
+    <h3>Fantasy Anime 3</h3>
+  </div>
+  <div class="anime-card" data-category="Action" onclick="openModal('https://www.youtube.com/embed/YE7VzlLtp-4')">
+    <img src="https://via.placeholder.com/150x220.png?text=Anime+4" alt="Anime 4">
+    <h3>Action Anime 4</h3>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <iframe id="animeVideo" src="" allowfullscreen></iframe>
+  </div>
+</div>
+
+<script>
+  const modal = document.getElementById('modal');
+  const animeVideo = document.getElementById('animeVideo');
+  const animeGrid = document.getElementById('animeGrid');
+
+  function openModal(videoUrl) {
+    animeVideo.src = videoUrl;
+    modal.style.display = 'flex';
+  }
+
+  function closeModal() {
+    animeVideo.src = '';
+    modal.style.display = 'none';
+  }
+
+  window.onclick = function(event) {
+    if (event.target == modal) closeModal();
+  }
+
+  function filterCategory(category) {
+    const cards = animeGrid.getElementsByClassName('anime-card');
+    for (let card of cards) {
+      if (category === 'All' || card.dataset.category === category) {
+        card.style.display = 'block';
+      } else {
+        card.style.display = 'none';
+      }
+    }
+  }
+
+  function filterAnime() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    const cards = animeGrid.getElementsByClassName('anime-card');
+    for (let card of cards) {
+      const title = card.querySelector('h3').innerText.toLowerCase();
+      card.style.display = title.includes(query) ? 'block' : 'none';
+    }
+  }
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anime Streaming Site</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #121212;
+    color: #fff;
+  }
+
+  header {
+    background: #1f1f1f;
+    padding: 15px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+  }
+
+  .search-bar {
+    display: flex;
+    justify-content: center;
+    margin: 10px 0;
+  }
+
+  .search-bar input {
+    padding: 10px;
+    width: 50%;
+    border-radius: 5px;
+    border: none;
+    font-size: 16px;
+  }
+
+  .categories {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+
+  .category-btn {
+    background: #1f1f1f;
+    padding: 8px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    border: none;
+    font-size: 14px;
+    transition: background 0.2s;
+  }
+
+  .category-btn:hover {
+    background: #3a3a3a;
+  }
+
+  .anime-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 15px;
+    padding: 15px;
+  }
+
+  .anime-card {
+    background: #1f1f1f;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .anime-card:hover {
+    transform: scale(1.05);
+  }
+
+  .anime-card img {
+    width: 100%;
+    display: block;
+  }
+
+  .anime-card h3 {
+    margin: 10px;
+    font-size: 16px;
+    text-align: center;
+  }
+
+  /* Modal styles */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 100;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background: rgba(0,0,0,0.9);
+    justify-content: center;
+    align-items: center;
+  }
+
+  .modal-content {
+    background: #1f1f1f;
+    padding: 20px;
+    border-radius: 8px;
+    max-width: 700px;
+    width: 90%;
+    text-align: center;
+  }
+
+  .modal-content iframe {
+    width: 100%;
+    height: 400px;
+    border: none;
+    border-radius: 8px;
+  }
+
+  .close {
+    color: #fff;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>My Anime Streaming Site</header>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="Search anime..." onkeyup="filterAnime()">
+</div>
+
+<div class="categories">
+  <button class="category-btn" onclick="filterCategory('All')">All</button>
+  <button class="category-btn" onclick="filterCategory('Action')">Action</button>
+  <button class="category-btn" onclick="filterCategory('Romance')">Romance</button>
+  <button class="category-btn" onclick="filterCategory('Fantasy')">Fantasy</button>
+</div>
+
+<div class="anime-grid" id="animeGrid">
+  <div class="anime-card" data-category="Action" onclick="openModal('https://www.youtube.com/embed/YE7VzlLtp-4')">
+    <img src="https://via.placeholder.com/150x220.png?text=Anime+1" alt="Anime 1">
+    <h3>Action Anime 1</h3>
+  </div>
+  <div class="anime-card" data-category="Romance" onclick="openModal('https://www.youtube.com/embed/YE7VzlLtp-4')">
+    <img src="https://via.placeholder.com/150x220.png?text=Anime+2" alt="Anime 2">
+    <h3>Romance Anime 2</h3>
+  </div>
+  <div class="anime-card" data-category="Fantasy" onclick="openModal('https://www.youtube.com/embed/YE7VzlLtp-4')">
+    <img src="https://via.placeholder.com/150x220.png?text=Anime+3" alt="Anime 3">
+    <h3>Fantasy Anime 3</h3>
+  </div>
+  <div class="anime-card" data-category="Action" onclick="openModal('https://www.youtube.com/embed/YE7VzlLtp-4')">
+    <img src="https://via.placeholder.com/150x220.png?text=Anime+4" alt="Anime 4">
+    <h3>Action Anime 4</h3>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <iframe id="animeVideo" src="" allowfullscreen></iframe>
+  </div>
+</div>
+
+<script>
+  const modal = document.getElementById('modal');
+  const animeVideo = document.getElementById('animeVideo');
+  const animeGrid = document.getElementById('animeGrid');
+
+  function openModal(videoUrl) {
+    animeVideo.src = videoUrl;
+    modal.style.display = 'flex';
+  }
+
+  function closeModal() {
+    animeVideo.src = '';
+    modal.style.display = 'none';
+  }
+
+  window.onclick = function(event) {
+    if (event.target == modal) closeModal();
+  }
+
+  function filterCategory(category) {
+    const cards = animeGrid.getElementsByClassName('anime-card');
+    for (let card of cards) {
+      if (category === 'All' || card.dataset.category === category) {
+        card.style.display = 'block';
+      } else {
+        card.style.display = 'none';
+      }
+    }
+  }
+
+  function filterAnime() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    const cards = animeGrid.getElementsByClassName('anime-card');
+    for (let card of cards) {
+      const title = card.querySelector('h3').innerText.toLowerCase();
+      card.style.display = title.includes(query) ? 'block' : 'none';
+    }
+  }
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anime Streaming Site</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #121212;
+    color: #fff;
+  }
+
+  header {
+    background: #1f1f1f;
+    padding: 15px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+  }
+
+  .search-bar {
+    display: flex;
+    justify-content: center;
+    margin: 10px 0;
+  }
+
+  .search-bar input {
+    padding: 10px;
+    width: 50%;
+    border-radius: 5px;
+    border: none;
+    font-size: 16px;
+  }
+
+  .categories {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+
+  .category-btn {
+    background: #1f1f1f;
+    padding: 8px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    border: none;
+    font-size: 14px;
+    transition: background 0.2s;
+  }
+
+  .category-btn:hover {
+    background: #3a3a3a;
+  }
+
+  .anime-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 15px;
+    padding: 15px;
+  }
+
+  .anime-card {
+    background: #1f1f1f;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .anime-card:hover {
+    transform: scale(1.05);
+  }
+
+  .anime-card img {
+    width: 100%;
+    display: block;
+  }
+
+  .anime-card h3 {
+    margin: 10px;
+    font-size: 16px;
+    text-align: center;
+  }
+
+  /* Modal styles */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 100;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background: rgba(0,0,0,0.9);
+    justify-content: center;
+    align-items: center;
+  }
+
+  .modal-content {
+    background: #1f1f1f;
+    padding: 20px;
+    border-radius: 8px;
+    max-width: 700px;
+    width: 90%;
+    text-align: center;
+  }
+
+  .modal-content iframe {
+    width: 100%;
+    height: 400px;
+    border: none;
+    border-radius: 8px;
+  }
+
+  .close {
+    color: #fff;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>My Anime Streaming Site</header>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="Search anime..." onkeyup="filterAnime()">
+</div>
+
+<div class="categories">
+  <button class="category-btn" onclick="filterCategory('All')">All</button>
+  <button class="category-btn" onclick="filterCategory('Action')">Action</button>
+  <button class="category-btn" onclick="filterCategory('Romance')">Romance</button>
+  <button class="category-btn" onclick="filterCategory('Fantasy')">Fantasy</button>
+</div>
+
+<div class="anime-grid" id="animeGrid">
+  <div class="anime-card" data-category="Action" onclick="openModal('https://www.youtube.com/embed/YE7VzlLtp-4')">
+    <img src="https://via.placeholder.com/150x220.png?text=Anime+1" alt="Anime 1">
+    <h3>Action Anime 1</h3>
+  </div>
+  <div class="anime-card" data-category="Romance" onclick="openModal('https://www.youtube.com/embed/YE7VzlLtp-4')">
+    <img src="https://via.placeholder.com/150x220.png?text=Anime+2" alt="Anime 2">
+    <h3>Romance Anime 2</h3>
+  </div>
+  <div class="anime-card" data-category="Fantasy" onclick="openModal('https://www.youtube.com/embed/YE7VzlLtp-4')">
+    <img src="https://via.placeholder.com/150x220.png?text=Anime+3" alt="Anime 3">
+    <h3>Fantasy Anime 3</h3>
+  </div>
+  <div class="anime-card" data-category="Action" onclick="openModal('https://www.youtube.com/embed/YE7VzlLtp-4')">
+    <img src="https://via.placeholder.com/150x220.png?text=Anime+4" alt="Anime 4">
+    <h3>Action Anime 4</h3>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <iframe id="animeVideo" src="" allowfullscreen></iframe>
+  </div>
+</div>
+
+<script>
+  const modal = document.getElementById('modal');
+  const animeVideo = document.getElementById('animeVideo');
+  const animeGrid = document.getElementById('animeGrid');
+
+  function openModal(videoUrl) {
+    animeVideo.src = videoUrl;
+    modal.style.display = 'flex';
+  }
+
+  function closeModal() {
+    animeVideo.src = '';
+    modal.style.display = 'none';
+  }
+
+  window.onclick = function(event) {
+    if (event.target == modal) closeModal();
+  }
+
+  function filterCategory(category) {
+    const cards = animeGrid.getElementsByClassName('anime-card');
+    for (let card of cards) {
+      if (category === 'All' || card.dataset.category === category) {
+        card.style.display = 'block';
+      } else {
+        card.style.display = 'none';
+      }
+    }
+  }
+
+  function filterAnime() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    const cards = animeGrid.getElementsByClassName('anime-card');
+    for (let card of cards) {
+      const title = card.querySelector('h3').innerText.toLowerCase();
+      card.style.display = title.includes(query) ? 'block' : 'none';
+    }
+  }
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anime Streaming Site</title>
+<style>
+body {margin:0;font-family:Arial,sans-serif;background:#121212;color:#fff;}
+header {background:#1f1f1f;padding:15px;text-align:center;font-size:24px;font-weight:bold;}
+.search-bar {display:flex;justify-content:center;margin:10px 0;}
+.search-bar input {padding:10px;width:50%;border-radius:5px;border:none;font-size:16px;}
+.categories {display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-bottom:15px;}
+.category-btn {background:#1f1f1f;padding:8px 15px;border-radius:20px;cursor:pointer;border:none;font-size:14px;transition:background 0.2s;}
+.category-btn:hover {background:#3a3a3a;}
+.anime-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:15px;padding:15px;}
+.anime-card {background:#1f1f1f;border-radius:8px;overflow:hidden;cursor:pointer;transition:transform 0.2s;}
+.anime-card:hover {transform:scale(1.05);}
+.anime-card img {width:100%;display:block;}
+.anime-card h3 {margin:10px;font-size:16px;text-align:center;}
+.modal {display:none;position:fixed;z-index:100;left:0;top:0;width:100%;height:100%;overflow:auto;background:rgba(0,0,0,0.9);justify-content:center;align-items:center;}
+.modal-content {background:#1f1f1f;padding:20px;border-radius:8px;max-width:700px;width:90%;text-align:center;}
+.modal-content iframe {width:100%;height:400px;border:none;border-radius:8px;}
+.close {color:#fff;float:right;font-size:28px;font-weight:bold;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<header>My Anime Streaming Site</header>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="Search anime..." onkeyup="filterAnime()">
+</div>
+
+<div class="categories">
+  <button class="category-btn" onclick="filterCategory('All')">All</button>
+  <button class="category-btn" onclick="filterCategory('Action')">Action</button>
+  <button class="category-btn" onclick="filterCategory('Romance')">Romance</button>
+  <button class="category-btn" onclick="filterCategory('Fantasy')">Fantasy</button>
+  <button class="category-btn" onclick="filterCategory('Comedy')">Comedy</button>
+</div>
+
+<div class="anime-grid" id="animeGrid"></div>
+
+<!-- Modal -->
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <iframe id="animeVideo" src="" allowfullscreen></iframe>
+  </div>
+</div>
+
+<script>
+const animeList = [
+  {title:"Action Anime 1", category:"Action", img:"https://via.placeholder.com/150x220.png?text=Action+1", video:"https://www.youtube.com/embed/YE7VzlLtp-4"},
+  {title:"Romance Anime 1", category:"Romance", img:"https://via.placeholder.com/150x220.png?text=Romance+1", video:"https://www.youtube.com/embed/YE7VzlLtp-4"},
+  {title:"Fantasy Anime 1", category:"Fantasy", img:"https://via.placeholder.com/150x220.png?text=Fantasy+1", video:"https://www.youtube.com/embed/YE7VzlLtp-4"},
+  {title:"Comedy Anime 1", category:"Comedy", img:"https://via.placeholder.com/150x220.png?text=Comedy+1", video:"https://www.youtube.com/embed/YE7VzlLtp-4"},
+  {title:"Action Anime 2", category:"Action", img:"https://via.placeholder.com/150x220.png?text=Action+2", video:"https://www.youtube.com/embed/YE7VzlLtp-4"},
+  {title:"Romance Anime 2", category:"Romance", img:"https://via.placeholder.com/150x220.png?text=Romance+2", video:"https://www.youtube.com/embed/YE7VzlLtp-4"},
+  {title:"Fantasy Anime 2", category:"Fantasy", img:"https://via.placeholder.com/150x220.png?text=Fantasy+2", video:"https://www.youtube.com/embed/YE7VzlLtp-4"},
+  {title:"Comedy Anime 2", category:"Comedy", img:"https://via.placeholder.com/150x220.png?text=Comedy+2", video:"https://www.youtube.com/embed/YE7VzlLtp-4"},
+  {title:"Action Anime 3", category:"Action", img:"https://via.placeholder.com/150x220.png?text=Action+3", video:"https://www.youtube.com/embed/YE7VzlLtp-4"},
+  {title:"Romance Anime 3", category:"Romance", img:"https://via.placeholder.com/150x220.png?text=Romance+3", video:"https://www.youtube.com/embed/YE7VzlLtp-4"},
+  {title:"Fantasy Anime 3", category:"Fantasy", img:"https://via.placeholder.com/150x220.png?text=Fantasy+3", video:"https://www.youtube.com/embed/YE7VzlLtp-4"},
+  {title:"Comedy Anime 3", category:"Comedy", img:"https://via.placeholder.com/150x220.png?text=Comedy+3", video:"https://www.youtube.com/embed/YE7VzlLtp-4"}
+];
+
+// Dynamically generate cards
+const animeGrid = document.getElementById('animeGrid');
+function displayAnime(list){
+  animeGrid.innerHTML = "";
+  for(let anime of list){
+    const card = document.createElement('div');
+    card.className = 'anime-card';
+    card.dataset.category = anime.category;
+    card.onclick = () => openModal(anime.video);
+    card.innerHTML = `<img src="${anime.img}" alt="${anime.title}"><h3>${anime.title}</h3>`;
+    animeGrid.appendChild(card);
+  }
+}
+displayAnime(animeList);
+
+// Modal
+const modal = document.getElementById('modal');
+const animeVideo = document.getElementById('animeVideo');
+function openModal(videoUrl){ animeVideo.src=videoUrl; modal.style.display='flex'; }
+function closeModal(){ animeVideo.src=''; modal.style.display='none'; }
+window.onclick=function(event){ if(event.target==modal) closeModal(); }
+
+// Category filter
+function filterCategory(category){
+  const cards = animeGrid.getElementsByClassName('anime-card');
+  for(let card of cards){
+    card.style.display = (category==='All' || card.dataset.category===category) ? 'block' : 'none';
+  }
+}
+
+// Search filter
+function filterAnime(){
+  const query=document.getElementById('searchInput').value.toLowerCase();
+  const cards=animeGrid.getElementsByClassName('anime-card');
+  for(let card of cards){
+    const title=card.querySelector('h3').innerText.toLowerCase();
+    card.style.display=title.includes(query)?'block':'none';
+  }
+}
+</script>
+
+</body>
+</html>
+
